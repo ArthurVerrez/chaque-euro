@@ -1,4 +1,5 @@
 ---
+import { organisationPath } from "../lib/paths";
 import Answer from "../components/Answer.astro";
 import BarList from "../components/BarList.astro";
 import Breadcrumbs from "../components/Breadcrumbs.astro";
@@ -137,7 +138,11 @@ const bars = (rows: { label: string; count: number }[]) =>
             {data.organisations.map((row) => (
               <tr>
                 <td>
-                  {row.siren ? <a href={`/organisation/${row.siren}`}>{row.name}</a> : row.name}
+                  {row.siren && row.pageName ? (
+                    <a href={organisationPath(row.siren, row.pageName)}>{row.name}</a>
+                  ) : (
+                    row.name
+                  )}
                   <a class="small block" href={row.provenance.citations[0]!.recordUrl!}>
                     <Icon name="source" size={13} /> Fiche HATVP
                   </a>
@@ -257,7 +262,7 @@ const bars = (rows: { label: string; count: number }[]) =>
             {data.crosses.map((r) => (
               <tr>
                 <td>
-                  <a href={`/organisation/${r.siren}`}>{r.name}</a>
+                  <a href={organisationPath(r.siren, r.pageName)}>{r.name}</a>
                 </td>
                 <td>
                   {formatNumber(r.contracts)}

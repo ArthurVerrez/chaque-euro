@@ -1,4 +1,5 @@
 ---
+import { campaignPath } from "../../lib/paths";
 import Democracy from "../../layouts/Democracy.astro";
 import Explainer from "../../components/Explainer.astro";
 import Icon from "../../components/Icon.astro";
@@ -117,7 +118,7 @@ const money = (v: number | null) => (v === null ? "Non renseigné" : formatEuros
       rows={data.accounts.map((a) => [
         {
           text: `${a.candidate_name} · ${a.constituency}`,
-          href: `/campagnes/${a.election_id}/${a.candidate_id}`,
+          href: campaignPath(a.election_id, a.candidate_id, a.candidate_name),
         },
         { text: `${a.decision_code} · ${a.decision_label}` },
         { text: money(a.declared_expenses_cents) },

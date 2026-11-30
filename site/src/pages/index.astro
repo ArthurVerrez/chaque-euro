@@ -1,4 +1,5 @@
 ---
+import { organisationPath } from "../lib/paths";
 import BarList from "../components/BarList.astro";
 import ColumnChart from "../components/ColumnChart.astro";
 import Icon from "../components/Icon.astro";
@@ -52,7 +53,7 @@ const associations = organisations.associations.slice(0, 5).map((org) => ({
   label: org.name,
   value: org.amount,
   display: formatEuros(org.amount),
-  href: `/organisation/${org.siren}`,
+  href: organisationPath(org.siren, org.name),
 }));
 const keyFigures = [
   {
@@ -102,8 +103,8 @@ const doors = [
     href: "/organisations",
     cta: "Explorer les organisations",
     examples: [
-      { label: "Croix-Rouge française", href: "/organisation/775672272" },
-      { label: "Colas France", href: "/organisation/329338883" },
+      { label: "Croix-Rouge française", href: "/organisation/775672272-croix-rouge-francaise" },
+      { label: "Colas France", href: "/organisation/329338883-colas-france" },
     ],
   },
   {
@@ -113,8 +114,8 @@ const doors = [
     href: "/communes",
     cta: "Explorer les communes",
     examples: [
-      { label: "Lyon", href: "/commune/69123" },
-      { label: "Paris", href: "/commune/75056" },
+      { label: "Lyon", href: "/commune/69123-lyon" },
+      { label: "Paris", href: "/commune/75056-paris" },
     ],
   },
   {
@@ -164,7 +165,7 @@ const doors = [
         <SearchForm variant="hero" placeholder="Ex. dette, Lyon, Croix-Rouge…" />
         <ul class="chips" aria-label="Accès directs">
           <li>
-            <a href="/organisation/775672272">
+            <a href="/organisation/775672272-croix-rouge-francaise">
               <Icon name="association" size={15} />
               Croix-Rouge française
             </a>

@@ -1,4 +1,5 @@
 ---
+import { organisationPath } from "../lib/paths";
 import Icon from "../components/Icon.astro";
 import BarList from "../components/BarList.astro";
 import Breadcrumbs from "../components/Breadcrumbs.astro";
@@ -19,7 +20,7 @@ const items = (orgs: RankedOrganisation[], unit: [string, string], withKind = fa
     label: org.name,
     value: org.amount,
     display: formatEuros(org.amount),
-    href: `/organisation/${org.siren}`,
+    href: organisationPath(org.siren, org.name),
     note: [withKind && org.kind, plural(org.count, ...unit)].filter(Boolean).join(" · "),
   }));
 const { orgs_with_contracts: holders, buyers, grants_associations: grantees } = index.facts;

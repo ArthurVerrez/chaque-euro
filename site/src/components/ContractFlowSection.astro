@@ -1,4 +1,5 @@
 ---
+import { organisationPath } from "../lib/paths";
 import type { ContractFlow } from "../lib/data";
 import { formatCompact, formatEuros, formatNumber, formatPercent, plural } from "../lib/format";
 import BarList from "./BarList.astro";
@@ -35,7 +36,7 @@ const counterparts = flow.counterparts.map((row) => ({
   label: row.name,
   value: row.amount,
   display: formatEuros(row.amount),
-  href: row.siren ? `/organisation/${row.siren}` : null,
+  href: row.siren ? organisationPath(row.siren, row.name) : null,
   note: plural(row.count, "marché", "marchés"),
 }));
 const top = flow.counterparts[0];

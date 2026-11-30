@@ -1,4 +1,5 @@
 ---
+import { campaignPath, parseRef } from "../../../lib/paths";
 import Democracy from "../../../layouts/Democracy.astro";
 import Icon from "../../../components/Icon.astro";
 import PublicTable from "../../../components/PublicTable.astro";
@@ -6,8 +7,17 @@ import Provenance from "../../../components/Provenance.astro";
 import { getCampaignAccount } from "../../../lib/data";
 import { electionLabels } from "../../../lib/democracy";
 import { formatDate, formatEuroCents } from "../../../lib/format";
-const data = await getCampaignAccount(Astro.params.election ?? "", Astro.params.id ?? "");
+const data = await getCampaignAccount(
+  Astro.params.election ?? "",
+  parseRef("candidate", Astro.params.id) ?? "",
+);
 if (!data) return Astro.redirect("/404");
+const pagePath = campaignPath(
+  data.account.election_id,
+  data.account.candidate_id,
+  data.account.candidate_name,
+);
+if (Astro.url.pathname !== pagePath) return Astro.redirect(`${pagePath}${Astro.url.search}`, 301);
 const { account: a, lines } = data;
 const money = (v: number | null) => (v === null ? "Non renseigné" : formatEuroCents(v));
 const totals = [

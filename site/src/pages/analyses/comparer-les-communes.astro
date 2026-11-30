@@ -1,4 +1,5 @@
 ---
+import { communePath } from "../../lib/paths";
 import Analysis from "../../layouts/Analysis.astro";
 import Section from "../../components/AnalysisSection.astro";
 import BarList from "../../components/BarList.astro";
@@ -96,7 +97,7 @@ const eurosPrecis = (value: number) => formatEuroCents(Math.round(value * 100));
       rows={data.examples
         .filter((row) => row.item === "depenses")
         .map((row) => [
-          { text: row.name, href: `/commune/${row.insee}?annee=2025` },
+          { text: row.name, href: communePath(row.insee, row.name) },
           { text: formatEuro(row.perCapita) },
           { text: formatEuro(row.median) },
           { text: formatNumber(row.communes) },

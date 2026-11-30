@@ -1,4 +1,5 @@
 ---
+import { organisationPath } from "../lib/paths";
 import Icon from "./Icon.astro";
 import type { EuropeanLobbying } from "../lib/data";
 import { declaredCosts, exercisePeriod } from "../lib/democracy";
@@ -20,7 +21,11 @@ const { rows } = Astro.props;
       <tr>
         <td>
           <Icon name="building" size={15} />{" "}
-          {row.siren ? <a href={`/organisation/${row.siren}`}>{row.name}</a> : row.name}
+          {row.siren && row.pageName ? (
+            <a href={organisationPath(row.siren, row.pageName)}>{row.name}</a>
+          ) : (
+            row.name
+          )}
           {row.areas ? (
             <details class="small muted">
               <summary>

@@ -1,4 +1,5 @@
 ---
+import { administrationPath } from "../../lib/paths";
 import Base from "../../layouts/Base.astro";
 import Answer from "../../components/Answer.astro";
 import Breadcrumbs from "../../components/Breadcrumbs.astro";
@@ -82,7 +83,7 @@ const params = Astro.url.searchParams;
                 {row.acronym && ` · ${row.acronym}`}
               </p>
               <h3>
-                <a href={`/administrations/${row.id}`}>{row.name_public}</a>
+                <a href={administrationPath(row.id, row.name_public)}>{row.name_public}</a>
               </h3>
               {row.head_name && (
                 <p>

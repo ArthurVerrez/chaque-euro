@@ -1,4 +1,5 @@
 ---
+import { dossierPath } from "../../../lib/paths";
 import Base from "../../../layouts/Base.astro";
 import Answer from "../../../components/Answer.astro";
 import Breadcrumbs from "../../../components/Breadcrumbs.astro";
@@ -111,7 +112,7 @@ const params = Astro.url.searchParams;
                 {documentPublisher(row.source_id)} · {row.status}
               </p>
               <h3>
-                <a href={`/documents/dossiers/${row.id}`}>{row.title_public}</a>
+                <a href={dossierPath(row.id, row.title_public)}>{row.title_public}</a>
               </h3>
               <p>
                 {documentKind(row.kind)}

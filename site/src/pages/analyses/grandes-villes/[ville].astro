@@ -1,4 +1,5 @@
 ---
+import { communePath, organisationPath } from "../../../lib/paths";
 import Analysis from "../../../layouts/Analysis.astro";
 import Section from "../../../components/AnalysisSection.astro";
 import CompareList from "../../../components/CompareList.astro";
@@ -208,6 +209,9 @@ const sections = [
       caption={`Dépenses de ${name} en ${commune.accounts.year}, par habitant`}
       lines={commune.accounts.lines.filter((line) => line.section === "depense")}
     />
+    <p slot="caveat">
+      <a href={communePath(city.insee, commune.name)}>Tous les comptes de la commune</a>
+    </p>
   </Section>
 
   {propertyTax && (
@@ -297,7 +301,9 @@ const sections = [
         caption={`Marchés de ${commune.buyer.name}`}
       />
       <p slot="caveat">
-        <a href={`/organisation/${commune.buyer.siren}`}>Tous les marchés de la commune</a>
+        <a href={organisationPath(commune.buyer.siren, commune.buyer.name)}>
+          Tous les marchés de la commune
+        </a>
       </p>
     </Section>
   )}

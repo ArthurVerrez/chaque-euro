@@ -8,8 +8,9 @@ import type { getCommuneFunctions } from "../lib/data";
 
 interface Props {
   data: Awaited<ReturnType<typeof getCommuneFunctions>>;
+  path: string;
 }
-const { data } = Astro.props;
+const { data, path } = Astro.props;
 const operating = data.lines.filter((line) => line.section === "fonctionnement");
 const investment = data.lines.filter((line) => line.section === "investissement");
 const hasComparison = operating.some((line) => line.median !== null);
@@ -27,7 +28,7 @@ const hasComparison = operating.some((line) => line.median !== null);
     <nav aria-label="Année des dépenses par service">
       {data.years.map((year) => (
         <a
-          href={`/commune/${data.insee}?annee=${year}#services`}
+          href={`${path}?annee=${year}#services`}
           aria-current={year === data.year ? "date" : undefined}
         >
           <Icon name="calendar" size={15} /> {year}

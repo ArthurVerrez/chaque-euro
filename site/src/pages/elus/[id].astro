@@ -1,4 +1,5 @@
 ---
+import { ballotPath, parseRef, personPath } from "../../lib/paths";
 import Democracy from "../../layouts/Democracy.astro";
 import Icon from "../../components/Icon.astro";
 import Explainer from "../../components/Explainer.astro";
@@ -8,8 +9,10 @@ import Term from "../../components/Term.astro";
 import { getElectedPerson } from "../../lib/data";
 import { formatDate, formatNumber, formatPercent } from "../../lib/format";
 import { roleLabels, positionLabels } from "../../lib/democracy";
-const data = await getElectedPerson(Astro.params.id ?? "");
+const data = await getElectedPerson(parseRef("person", Astro.params.id) ?? "");
 if (!data) return Astro.redirect("/404");
+const pagePath = personPath(data.person.id, data.person.display_name);
+if (Astro.url.pathname !== pagePath) return Astro.redirect(`${pagePath}${Astro.url.search}`, 301);
 const { person, mandates, metrics, votes, interests } = data;
 const minister = person.role_kind === "minister";
 const currentOffice = mandates.find((m) => m.kind === "MINISTERE" && !m.ends_on);
@@ -84,7 +87,7 @@ const mandateRows = (items: typeof mandates) =>
       caption="Dernières positions enregistrées"
       columns={["Date et scrutin", "Position"]}
       rows={votes.map((v) => [
-        { text: `${formatDate(v.voted_on)} · ${v.title}`, href: `/votes/${v.id}` },
+        { text: `${formatDate(v.voted_on)} · ${v.title}`, href: ballotPath(v.id, v.title) },
         {
           text: `${positionLabels[v.position] ?? v.position}${v.delegated ? " par délégation" : ""}`,
         },

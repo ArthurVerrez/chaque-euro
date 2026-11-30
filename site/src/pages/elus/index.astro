@@ -1,4 +1,5 @@
 ---
+import { ballotPath, personPath } from "../../lib/paths";
 import Democracy from "../../layouts/Democracy.astro";
 import Icon from "../../components/Icon.astro";
 import PublicTable from "../../components/PublicTable.astro";
@@ -98,7 +99,7 @@ const figure = (kind: string, label: string) => ({
                   },
                   {
                     text: p.name ?? "Mandat en exercice non disponible",
-                    href: p.id ? `/elus/${p.id}` : null,
+                    href: p.id ? personPath(p.id, p.name ?? "") : null,
                   },
                   { text: p.group ?? "Non renseigné" },
                 ])}
@@ -110,7 +111,7 @@ const figure = (kind: string, label: string) => ({
               caption={`Sénateurs et sénatrices : ${local.commune.departmentName}`}
               columns={["Nom", "Groupe"]}
               rows={local.senators.map((p) => [
-                { text: p.display_name, href: `/elus/${p.id}` },
+                { text: p.display_name, href: personPath(p.id, p.display_name) },
                 { text: p.group_label ?? "Non renseigné" },
               ])}
             />
@@ -195,7 +196,7 @@ const figure = (kind: string, label: string) => ({
       caption="Fonctions en cours"
       columns={["Nom", "Fonction", "Territoire", "Groupe"]}
       rows={data.people.map((p) => [
-        { text: p.display_name, href: `/elus/${p.id}` },
+        { text: p.display_name, href: personPath(p.id, p.display_name) },
         { text: roleLabels[p.role_kind] ?? p.role_kind },
         { text: p.territory_label ?? "Non renseigné" },
         { text: p.group_label ?? "Non renseigné" },
@@ -236,7 +237,7 @@ const figure = (kind: string, label: string) => ({
       rows={data.ballots.map((b) => [
         { text: formatDate(b.voted_on) },
         { text: b.chamber === "AN" ? "Assemblée nationale" : "Sénat" },
-        { text: b.title, href: `/votes/${b.id}` },
+        { text: b.title, href: ballotPath(b.id, b.title) },
       ])}
     />
     <Provenance provenance={data.voteProvenance} />

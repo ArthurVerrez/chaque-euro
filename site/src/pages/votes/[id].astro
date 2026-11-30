@@ -1,4 +1,5 @@
 ---
+import { ballotPath, parseRef, personPath } from "../../lib/paths";
 import Democracy from "../../layouts/Democracy.astro";
 import Icon from "../../components/Icon.astro";
 import PublicTable from "../../components/PublicTable.astro";
@@ -6,8 +7,10 @@ import Provenance from "../../components/Provenance.astro";
 import { getPublicBallot } from "../../lib/data";
 import { formatDate, formatNumber } from "../../lib/format";
 import { positionLabels } from "../../lib/democracy";
-const data = await getPublicBallot(Astro.params.id ?? "");
+const data = await getPublicBallot(parseRef("ballot", Astro.params.id) ?? "");
 if (!data) return Astro.redirect("/404");
+const pagePath = ballotPath(data.ballot.id, data.ballot.title);
+if (Astro.url.pathname !== pagePath) return Astro.redirect(`${pagePath}${Astro.url.search}`, 301);
 const { ballot, votes, groups, corrections } = data;
 ---
 
@@ -61,7 +64,7 @@ const { ballot, votes, groups, corrections } = data;
       caption="Position de chaque parlementaire"
       columns={["Parlementaire", "Position", "Modalité"]}
       rows={votes.map((v) => [
-        { text: v.display_name, href: `/elus/${v.person_id}` },
+        { text: v.display_name, href: personPath(v.person_id, v.display_name) },
         { text: positionLabels[v.position] ?? v.position },
         {
           text: v.delegated
@@ -92,7 +95,7 @@ const { ballot, votes, groups, corrections } = data;
         rows={corrections.map((c) => [
           {
             text: c.display_name ?? c.person_id ?? `Rectification ${c.ordinal}`,
-            href: c.person_id ? `/elus/${c.person_id}` : null,
+            href: c.person_id ? personPath(c.person_id, c.display_name ?? "") : null,
           },
           { text: positionLabels[c.intended_position] ?? c.intended_position },
         ])}

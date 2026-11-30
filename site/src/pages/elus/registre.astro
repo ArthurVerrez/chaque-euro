@@ -1,4 +1,5 @@
 ---
+import { communePath, localExecutivePath } from "../../lib/paths";
 import Democracy from "../../layouts/Democracy.astro";
 import Icon from "../../components/Icon.astro";
 import PublicTable from "../../components/PublicTable.astro";
@@ -105,10 +106,10 @@ const items = (totals: Record<string, number>, labels: Record<string, string> = 
       caption="Maires par commune"
       columns={["Nom", "Commune", "Début de fonction"]}
       rows={data.executives.map((r) => [
-        { text: r.display_name, href: `/elus/locaux/${r.id}` },
+        { text: r.display_name, href: localExecutivePath(r.id, r.display_name) },
         {
           text: `${r.territory_label} · ${r.department_code}`,
-          href: `/commune/${r.territory_code}`,
+          href: communePath(r.territory_code, r.territory_label),
         },
         { text: formatDate(r.starts_on) },
       ])}

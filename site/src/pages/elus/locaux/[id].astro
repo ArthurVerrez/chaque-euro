@@ -1,12 +1,15 @@
 ---
+import { communePath, localExecutivePath, parseRef } from "../../../lib/paths";
 import Democracy from "../../../layouts/Democracy.astro";
 import Icon from "../../../components/Icon.astro";
 import PublicTable from "../../../components/PublicTable.astro";
 import Provenance from "../../../components/Provenance.astro";
 import { getLocalExecutive } from "../../../lib/data";
 import { formatDate } from "../../../lib/format";
-const data = await getLocalExecutive(Astro.params.id ?? "");
+const data = await getLocalExecutive(parseRef("localExecutive", Astro.params.id) ?? "");
 if (!data) return Astro.redirect("/404");
+const pagePath = localExecutivePath(data.executive.id, data.executive.display_name);
+if (Astro.url.pathname !== pagePath) return Astro.redirect(`${pagePath}${Astro.url.search}`, 301);
 const { executive: e } = data;
 ---
 
@@ -31,7 +34,10 @@ const { executive: e } = data;
       columns={["Information", "Valeur"]}
       rows={[
         [{ text: "Fonction" }, { text: e.role_label }],
-        [{ text: "Commune" }, { text: e.territory_label, href: `/commune/${e.territory_code}` }],
+        [
+          { text: "Commune" },
+          { text: e.territory_label, href: communePath(e.territory_code, e.territory_label) },
+        ],
         [{ text: "Début de fonction" }, { text: formatDate(e.starts_on) }],
         [{ text: "Date du fichier" }, { text: formatDate(e.data_date) }],
       ]}

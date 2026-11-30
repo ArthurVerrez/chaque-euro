@@ -1,4 +1,5 @@
 ---
+import { dossierPath } from "../lib/paths";
 import Term from "./Term.astro";
 import Icon from "./Icon.astro";
 import { getBudgetLegislation, documentPublisher } from "../lib/data";
@@ -28,7 +29,7 @@ const state = Astro.props.family === "État";
     <ul>
       {files.map((file) => (
         <li>
-          <a href={`/documents/dossiers/${file.id}`}>
+          <a href={dossierPath(file.id, file.title_public)}>
             {file.law_kind} {formatYear(`${file.fiscal_year}-01-01`)}
           </a>{" "}
           · {documentPublisher(file.source_id)} · {file.status}

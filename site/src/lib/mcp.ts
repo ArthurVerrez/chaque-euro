@@ -5,6 +5,17 @@ import { ANALYSES, analysis } from "./analyses";
 import { compact } from "./compact";
 import { addressConstituency, communeCode } from "./constituencies";
 import {
+  administrationPath,
+  ballotPath,
+  campaignPath,
+  communePath,
+  departementPath,
+  dossierPath,
+  localExecutivePath,
+  organisationPath,
+  personPath,
+} from "./paths";
+import {
   getAddressConstituencies,
   getAddressLookup,
   getAdministration,
@@ -71,7 +82,7 @@ import { normalizeSearch } from "./topics";
 const INSTRUCTIONS = `Chaque Euro (${PUBLIC_ORIGIN}) publishes French public-money data fetched from the official publishers: State budget, public accounts, communes and local authorities, organisations and public procurement, lobbying, political finance, elected officials, votes, Journal officiel and legislation. Each tool mirrors a page of the site and returns its url.
 Always give figures with their source links and data date, and link the Chaque Euro page. Each figure's provenance.citations[] names a source id, its recordUrl and its dataDate; the top-level sources map gives each source's name, publisher, pageUrl, fileUrl, licence and dataDate. Report figures as published: never infer favouritism, fraud or wrongdoing from them. Natural persons other than public officials are never named. Answer in the user's language.
 Prefer filtered calls (query, departement, organisation, group, source) to unfiltered lists. Large tools return their headline figures and a sections list by default; pass section to get one part.
-Amounts are in euros, except fields ending in _cents. Paths such as /commune/69123 are relative to ${PUBLIC_ORIGIN}.`;
+Amounts are in euros, except fields ending in _cents. Paths such as /commune/69123-lyon are relative to ${PUBLIC_ORIGIN}.`;
 
 const annotations = {
   readOnlyHint: true,
@@ -221,7 +232,7 @@ export function createMcpServer(): McpServer {
         getProcurementCompetition(siren),
         getProcurementOpportunities(siren),
       ]);
-      return reply(`/organisation/${siren}`, {
+      return reply(organisationPath(siren, organisation.name), {
         organisation,
         group,
         lobbying,
@@ -272,7 +283,7 @@ export function createMcpServer(): McpServer {
         getCommuneRepresentatives(code, true),
       ]);
       return reply(
-        `/commune/${code}`,
+        communePath(code, commune.name),
         bySection({ ...commune, local, functions, representatives }, COMMUNE_SECTIONS, section),
         { annee: year },
       );
@@ -298,7 +309,7 @@ export function createMcpServer(): McpServer {
       const departement = await getDepartement(code);
       if (!departement) return missing(`No département with code ${code}.`);
       const { communes } = departement;
-      return reply(`/departement/${code}`, {
+      return reply(departementPath(departement.code, departement.name), {
         departement: {
           ...departement,
           communes: pageOf(communes, page),
@@ -549,7 +560,7 @@ export function createMcpServer(): McpServer {
     async ({ election, id }) => {
       const data = await getCampaignAccount(election, id);
       if (!data) return missing(`No ${election} campaign account with id ${id}.`);
-      return reply(`/campagnes/${election}/${encodeURIComponent(id)}`, data);
+      return reply(campaignPath(election, id, data.account.candidate_name), data);
     },
   );
 
@@ -667,7 +678,7 @@ export function createMcpServer(): McpServer {
     async ({ id }) => {
       const data = await getElectedPerson(id);
       if (!data) return missing(`No elected official with id ${id}.`);
-      return reply(`/elus/${encodeURIComponent(id)}`, data);
+      return reply(personPath(id, data.person.display_name), data);
     },
   );
 
@@ -703,7 +714,7 @@ export function createMcpServer(): McpServer {
     async ({ id }) => {
       const data = await getLocalExecutive(id);
       if (!data) return missing(`No local executive with id ${id}.`);
-      return reply(`/elus/locaux/${encodeURIComponent(id)}`, data);
+      return reply(localExecutivePath(id, data.executive.display_name), data);
     },
   );
 
@@ -736,7 +747,7 @@ export function createMcpServer(): McpServer {
       if (!data) return missing(`No vote with id ${id}.`);
       const { votes, ...ballot } = data;
       return reply(
-        `/votes/${encodeURIComponent(id)}`,
+        ballotPath(id, ballot.ballot.title),
         group ? { ...ballot, votes: votes.filter((vote) => vote.group_label === group) } : ballot,
       );
     },
@@ -811,7 +822,7 @@ export function createMcpServer(): McpServer {
       const data = await getLegislativeFile(id);
       if (!data) return missing(`No legislative file with id ${id}.`);
       const { events } = data;
-      return reply(`/documents/dossiers/${encodeURIComponent(id)}`, {
+      return reply(dossierPath(id, data.file.title_public), {
         ...data,
         events: pageOf(events, page),
         eventCount: events.length,
@@ -857,7 +868,7 @@ export function createMcpServer(): McpServer {
       const data = await getAdministration(id);
       if (!data) return missing(`No administration with id ${id}.`);
       const { children, coverage } = data;
-      return reply(`/administrations/${encodeURIComponent(id)}`, {
+      return reply(administrationPath(id, data.row.name_public), {
         ...data,
         children: pageOf(children, page),
         childCount: children.length,

@@ -1,4 +1,5 @@
 ---
+import { dossierPath, parseRef } from "../../../lib/paths";
 import Base from "../../../layouts/Base.astro";
 import Answer from "../../../components/Answer.astro";
 import Breadcrumbs from "../../../components/Breadcrumbs.astro";
@@ -8,8 +9,10 @@ import Toc from "../../../components/Toc.astro";
 import { getLegislativeFile, documentPublisher, documentKind } from "../../../lib/data";
 import { formatDate } from "../../../lib/format";
 import DocumentContent from "../../../components/DocumentContent.astro";
-const data = await getLegislativeFile(Astro.params.id ?? "");
+const data = await getLegislativeFile(parseRef("dossier", Astro.params.id) ?? "");
 if (!data) return Astro.redirect("/404", 302);
+const pagePath = dossierPath(data.file.id, data.file.title_public);
+if (Astro.url.pathname !== pagePath) return Astro.redirect(`${pagePath}${Astro.url.search}`, 301);
 const { file } = data;
 const latest = data.events.filter((event) => event.temporal_status === "réalisé").at(-1);
 const next = data.events.find((event) => event.temporal_status === "annoncé");
@@ -106,7 +109,7 @@ const next = data.events.find((event) => event.temporal_status === "annoncé");
           <ul>
             {data.related.map((row) => (
               <li>
-                <a href={`/documents/dossiers/${row.id}`}>
+                <a href={dossierPath(row.id, row.title_public)}>
                   {documentPublisher(row.source_id)} : {row.title_public}
                 </a>
               </li>

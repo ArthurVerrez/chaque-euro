@@ -3,6 +3,14 @@ import type { ConstituencyGeometry } from "./constituencies";
 import { NBSP } from "./format";
 import { pageNumber } from "./democracy";
 import { normalizeSearch, searchTopics } from "./topics";
+import {
+  administrationPath,
+  campaignPath,
+  communePath,
+  departementPath,
+  organisationPath,
+  personPath,
+} from "./paths";
 import { kindIcon, type IconName } from "./icons";
 
 export interface Source {
@@ -304,7 +312,7 @@ export interface Commune {
   provenance: Provenance;
   buyer: { siren: string; name: string; flow: ContractFlow } | null;
   mayor: { id: string; name: string; allowanceCap: number | null } | null;
-  epci: Pick<LocalAccount, "siren" | "name" | "year" | "spendingPerCapita" | "hasPage"> | null;
+  epci: Pick<LocalAccount, "siren" | "name" | "year" | "spendingPerCapita" | "pageName"> | null;
 }
 
 const MAYOR_SCALE_FLOORS = [500, 1000, 3500, 10000, 20000, 50000, 100000];
@@ -1579,12 +1587,14 @@ export async function search(query: string): Promise<SearchResult[]> {
       detail: row.detail,
       href:
         row.kind === "Commune"
-          ? `/commune/${row.ref}`
-          : row.kind === "Responsable public" || row.kind === "Service public"
+          ? communePath(row.ref, row.name)
+          : row.kind === "Responsable public"
             ? `/administrations/${row.ref}`
-            : row.kind === "Élu"
-              ? `/elus/${row.ref}`
-              : `/organisation/${row.ref}`,
+            : row.kind === "Service public"
+              ? administrationPath(row.ref, row.name)
+              : row.kind === "Élu"
+                ? personPath(row.ref, row.name)
+                : organisationPath(row.ref, row.name),
     }));
   const topics: SearchResult[] = searchTopics(query).map((topic) => ({
     group: "Thèmes",
@@ -1617,7 +1627,7 @@ export async function searchCommuneCode(code: string): Promise<SearchResult[]> {
     kind: "Commune",
     name: row.name,
     detail: `${row.department_name} (${row.department_code}) · ${row.by_insee ? "code Insee" : "code postal"} ${code}`,
-    href: `/commune/${row.insee}`,
+    href: communePath(row.insee, row.name),
   }));
 }
 
@@ -2055,6 +2065,27 @@ export interface LargeCity {
 const LARGE_CITIES = `select insee from commune_years
   where stratum = '10' and year = (select max(year) from commune_years)`;
 
+function largeCitySlugs(cities: Pick<LargeCity, "insee" | "name" | "departmentCode">[]) {
+  const base = cities.map((city) => normalizeSearch(city.name).replaceAll(" ", "-"));
+  return new Map(
+    cities.map((city, at) => [
+      city.insee,
+      base.indexOf(base[at]!) === base.lastIndexOf(base[at]!)
+        ? base[at]!
+        : `${base[at]}-${city.departmentCode}`,
+    ]),
+  );
+}
+
+export async function getLargeCitySlug(insee: string): Promise<string | null> {
+  const { results } = await db()
+    .prepare(
+      `select insee, name, department_code as departmentCode from communes where insee in (${LARGE_CITIES})`,
+    )
+    .all<Pick<LargeCity, "insee" | "name" | "departmentCode">>();
+  return largeCitySlugs(results).get(insee) ?? null;
+}
+
 export async function getLargeCities(items: readonly string[]) {
   const [rows, sources, revaluation] = await db().batch([
     db()
@@ -2083,7 +2114,7 @@ export async function getLargeCities(items: readonly string[]) {
   })[]) {
     const city = cities.get(row.insee) ?? {
       insee: row.insee,
-      slug: normalizeSearch(row.name).replaceAll(" ", "-"),
+      slug: "",
       name: row.name,
       departmentCode: row.departmentCode,
       population: row.population,
@@ -2093,12 +2124,8 @@ export async function getLargeCities(items: readonly string[]) {
     cities.set(row.insee, city);
   }
   const list = [...cities.values()];
-  const duplicates = new Set(
-    list.map((city) => city.slug).filter((slug, at, slugs) => slugs.indexOf(slug) !== at),
-  );
-  for (const city of list) {
-    if (duplicates.has(city.slug)) city.slug = `${city.slug}-${city.departmentCode}`;
-  }
+  const slugs = largeCitySlugs(list);
+  for (const city of list) city.slug = slugs.get(city.insee)!;
   const index = new SourceIndex((sources?.results ?? []) as unknown as SourceRow[]);
   return {
     cities: list,
@@ -2730,6 +2757,7 @@ export interface LobbyingOrganisation {
   id: string;
   identifier: string;
   siren: string | null;
+  pageName: string | null;
   name: string;
   activities: number;
   declared_activities: number | null;
@@ -2744,6 +2772,7 @@ export interface EuropeanLobbying {
   id: string;
   name: string;
   siren: string | null;
+  pageName: string | null;
   starts_on: string;
   ends_on: string;
   cost_min: number | null;
@@ -2789,6 +2818,7 @@ function europeanRow(index: SourceIndex, row: Omit<EuropeanLobbying, "provenance
 
 const EUROPEAN_LOBBYING_QUERY = `select e.id, e.name,
   case when e.siren in (select siren from orgs) then e.siren end as siren,
+  (select name from orgs where orgs.siren = e.siren) as pageName,
   e.starts_on, e.ends_on, e.cost_min, e.cost_max, e.cost_exact,
   coalesce((select group_concat(area, ' · ') from eu_lobbying_interests
     where organisation_id = e.id), '') as areas from eu_lobbying e`;
@@ -2829,7 +2859,7 @@ export async function getLobbying(query = "") {
       .prepare(
         `select o.id, o.identifier,
         case when o.siren in (select siren from orgs) then o.siren end as siren,
-        o.name, coalesce(r.activities, 0) as activities,
+        (select name from orgs where orgs.siren = o.siren) as pageName, o.name, coalesce(r.activities, 0) as activities,
         e.declared_activities, e.activities_reconciled, e.budget_label, e.starts_on, e.ends_on from lobbying_organisations o
         left join lobbying_recent r on r.organisation_id = o.id
         left join lobbying_latest e on e.organisation_id = o.id
@@ -2882,13 +2912,14 @@ export async function getLobbying(query = "") {
       }>(),
     db()
       .prepare(
-        `select o.name, c.* from lobbying_crossrefs c
+        `select o.name, (select name from orgs where orgs.siren = c.siren) as pageName, c.* from lobbying_crossrefs c
         join lobbying_organisations o on o.id = c.organisation_id
         where o.name like ? order by c.contracts desc, c.payments desc limit 10`,
       )
       .bind(filter)
       .all<{
         name: string;
+        pageName: string;
         siren: string;
         contracts: number;
         contract_amount: number;
@@ -2946,7 +2977,8 @@ export async function getOrganisationLobbying(siren: string) {
   const [french, european, targets] = await Promise.all([
     db()
       .prepare(
-        `select o.id, o.identifier, o.siren, o.name, coalesce(e.activities, 0) as activities,
+        `select o.id, o.identifier, o.siren, (select name from orgs where orgs.siren = o.siren) as pageName,
+      o.name, coalesce(e.activities, 0) as activities,
       e.declared_activities, e.activities_reconciled, e.budget_label, e.starts_on, e.ends_on from lobbying_organisations o
       left join lobbying_latest e on e.organisation_id = o.id where o.siren = ?`,
       )
@@ -3481,13 +3513,13 @@ export interface LocalAccount {
   spendingPerCapita: number | null;
   revenuePerCapita: number | null;
   debtPerCapita: number | null;
-  hasPage: 0 | 1;
+  pageName: string | null;
 }
 
 const LOCAL_ACCOUNTS_QUERY = `select level, code, name, siren, category, year, population,
   spending, operating, investment, revenue, debt, spending_per_capita as spendingPerCapita,
   revenue_per_capita as revenuePerCapita, debt_per_capita as debtPerCapita,
-  exists (select 1 from orgs where orgs.siren = local_accounts.siren) as hasPage
+  (select name from orgs where orgs.siren = local_accounts.siren) as pageName
   from local_accounts`;
 
 const localSource = (level: LocalAccount["level"]) =>
@@ -4529,29 +4561,58 @@ export async function getCommuneFunctions(insee: string, year: number) {
 }
 
 export const SITEMAP_SIZE = 50000;
-const SITEMAP_SECTIONS = new Map([
+type SitemapRow = { id: string; name: string; parent: string };
+
+const SITEMAP_SECTIONS = new Map<string, [string, (row: SitemapRow) => string]>([
+  [
+    "communes",
+    [
+      "select insee as id, name from communes order by population desc, insee",
+      (row) => communePath(row.id, row.name),
+    ],
+  ],
+  [
+    "departements",
+    [
+      "select code as id, name from departements order by code",
+      (row) => departementPath(row.id, row.name),
+    ],
+  ],
   [
     "organisations",
-    `select '/organisation/' || siren as path from orgs
-    where won_amount + awarded_amount + grants_amount >= 1000000
-    order by won_amount + awarded_amount + grants_amount desc, siren`,
+    [
+      `select siren as id, name from orgs
+      where won_amount + awarded_amount + grants_amount >= 1000000
+      order by won_amount + awarded_amount + grants_amount desc, siren`,
+      (row) => organisationPath(row.id, row.name),
+    ],
   ],
-  ["communes", "select '/commune/' || insee as path from communes order by population desc, insee"],
-  ["departements", "select '/departement/' || code as path from departements order by code"],
-  ["administrations", "select '/administrations/' || id as path from administrations order by id"],
+  [
+    "administrations",
+    [
+      "select id, name_public as name from administrations order by id",
+      (row) => administrationPath(row.id, row.name),
+    ],
+  ],
+  [
+    "elus",
+    [
+      "select id, display_name as name from public_people order by id",
+      (row) => personPath(row.id, row.name),
+    ],
+  ],
   [
     "campagnes",
-    "select '/campagnes/' || election_id || '/' || candidate_id as path from campaign_accounts order by election_id, candidate_id",
+    [
+      "select election_id as parent, candidate_id as id, candidate_name as name from campaign_accounts order by election_id, candidate_id",
+      (row) => campaignPath(row.parent, row.id, row.name),
+    ],
   ],
-  ["dossiers", "select '/documents/dossiers/' || id as path from legislative_files order by id"],
-  ["elus", "select '/elus/' || id as path from public_people order by id"],
-  ["elus-locaux", "select '/elus/locaux/' || id as path from local_executives order by id"],
-  ["votes", "select '/votes/' || id as path from public_ballots order by id"],
 ]);
 
 export async function getSitemapFiles(): Promise<string[]> {
   const counts = await db().batch<{ count: number }>(
-    [...SITEMAP_SECTIONS.values()].map((sql) =>
+    [...SITEMAP_SECTIONS.values()].map(([sql]) =>
       db().prepare(`select count(*) as count from (${sql})`),
     ),
   );
@@ -4564,11 +4625,12 @@ export async function getSitemapFiles(): Promise<string[]> {
 }
 
 export async function getSitemapPaths(name: string, file: number): Promise<string[]> {
-  const sql = SITEMAP_SECTIONS.get(name);
-  if (!sql || !Number.isInteger(file) || file < 1) return [];
+  const section = SITEMAP_SECTIONS.get(name);
+  if (!section || !Number.isInteger(file) || file < 1) return [];
+  const [sql, path] = section;
   const { results } = await db()
     .prepare(`${sql} limit ?1 offset ?2`)
     .bind(SITEMAP_SIZE, (file - 1) * SITEMAP_SIZE)
-    .all<{ path: string }>();
-  return results.map((row) => row.path);
+    .all<SitemapRow>();
+  return results.map(path);
 }

@@ -1,4 +1,5 @@
 ---
+import { organisationPath } from "../lib/paths";
 import ProcurementCompetition from "../components/ProcurementCompetition.astro";
 import Answer from "../components/Answer.astro";
 import BarList from "../components/BarList.astro";
@@ -79,7 +80,7 @@ const ranked = (rows: RankedOrganisation[]) =>
     label: row.name,
     value: row.amount,
     display: formatEuros(row.amount),
-    href: `/organisation/${row.siren}`,
+    href: organisationPath(row.siren, row.name),
     note: `${formatNumber(row.count)} marchés`,
   }));
 const years = [...new Set(data.quality.map((row) => row.year))].map((year) => {
@@ -439,7 +440,7 @@ const toc = [
                 {decision.companies.map((company) => (
                   <li>
                     {company.siren ? (
-                      <a href={`/organisation/${company.siren}`}>{company.name}</a>
+                      <a href={organisationPath(company.siren, company.name)}>{company.name}</a>
                     ) : (
                       company.name
                     )}{" "}

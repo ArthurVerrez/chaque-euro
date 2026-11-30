@@ -1,4 +1,5 @@
 ---
+import { communePath, organisationPath, parseRef } from "../../lib/paths";
 import ProcurementCompetition from "../../components/ProcurementCompetition.astro";
 import ProcurementOpportunities from "../../components/ProcurementOpportunities.astro";
 import OrganisationLobbying from "../../components/OrganisationLobbying.astro";
@@ -27,10 +28,12 @@ import {
 import { kindIcon, type IconName } from "../../lib/icons";
 import { NBSP, formatEuros, formatNumber, formatSiren, plural } from "../../lib/format";
 
-const siren = Astro.params.siren ?? "";
-const org = /^\d{9}$/.test(siren) ? await getOrganisation(siren) : null;
+const siren = parseRef("organisation", Astro.params.siren) ?? "";
+const org = siren ? await getOrganisation(siren) : null;
 const group = org ? await getOrganisationGroup(siren) : null;
 if (!org) Astro.response.status = 404;
+const pagePath = org ? organisationPath(siren, org.name) : Astro.url.pathname;
+if (Astro.url.pathname !== pagePath) return Astro.redirect(`${pagePath}${Astro.url.search}`, 301);
 const lobbying = org ? await getOrganisationLobbying(siren) : null;
 const hasLobbying = lobbying && (lobbying.french.length > 0 || lobbying.european.length > 0);
 const competition = org ? await getProcurementCompetition(siren) : null;
@@ -214,7 +217,9 @@ const description = answer ?? "Aucune donnée publique pour ce SIREN.";
             <p class="commune-link">
               <Icon name="town" size={16} />
               Cette organisation est une commune :{" "}
-              <a href={`/commune/${org.commune.insee}`}>voir les comptes de {org.commune.name}</a>
+              <a href={communePath(org.commune.insee, org.commune.name)}>
+                voir les comptes de {org.commune.name}
+              </a>
             </p>
           )}
         </div>

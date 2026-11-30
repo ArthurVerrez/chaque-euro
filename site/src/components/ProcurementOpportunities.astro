@@ -1,4 +1,5 @@
 ---
+import { organisationPath } from "../lib/paths";
 import type { getProcurementOpportunities } from "../lib/data";
 import { formatDate, formatDateTime } from "../lib/format";
 import Icon from "./Icon.astro";
@@ -48,7 +49,7 @@ const groups = [
             </h3>
             <p>
               {row.buyer_siren ? (
-                <a href={`/organisation/${row.buyer_siren}`}>{row.buyer_name}</a>
+                <a href={organisationPath(row.buyer_siren, row.buyer_name)}>{row.buyer_name}</a>
               ) : (
                 row.buyer_name
               )}

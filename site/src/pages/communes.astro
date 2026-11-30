@@ -1,4 +1,5 @@
 ---
+import { communePath, departementPath } from "../lib/paths";
 import CommuneDgfHistory from "../components/CommuneDgfHistory.astro";
 import Icon from "../components/Icon.astro";
 import BarList from "../components/BarList.astro";
@@ -40,7 +41,7 @@ const mapAreas = index.departements.map((departement) => ({
   path: departement.path,
   value: departement.perCapita,
   display: `${formatEuro(departement.perCapita)} par habitant`,
-  href: `/departement/${departement.code}`,
+  href: departementPath(departement.code, departement.name),
   label:
     departement.labelSize > 50
       ? { text: departement.code, x: departement.labelX, y: departement.labelY }
@@ -104,7 +105,7 @@ const highest = sorted.at(-1);
                     <tr>
                       <th scope="row">
                         <Icon name="map" size={15} />
-                        <a href={`/departement/${departement.code}`}>
+                        <a href={departementPath(departement.code, departement.name)}>
                           {departement.name} ({departement.code})
                         </a>
                       </th>
@@ -207,7 +208,7 @@ const highest = sorted.at(-1);
               <tr>
                 <td>
                   <Icon name="town" size={15} />
-                  <a href={`/commune/${commune.insee}`}>{commune.name}</a>
+                  <a href={communePath(commune.insee, commune.name)}>{commune.name}</a>
                   <span class="muted small"> ({commune.departmentCode})</span>
                 </td>
                 <td class="num hide-small">

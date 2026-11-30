@@ -1,4 +1,5 @@
 ---
+import { organisationPath } from "../lib/paths";
 import type { GroupAmount, GroupMeasure, OrganisationGroup } from "../lib/data";
 import { formatDate, formatEuros, formatSiren } from "../lib/format";
 import Explainer from "./Explainer.astro";
@@ -85,7 +86,7 @@ const display = (value: GroupAmount | null) =>
             <tr class:list={{ current: member.siren === siren }}>
               <th scope="row">
                 <a
-                  href={`/organisation/${member.siren}`}
+                  href={organisationPath(member.siren, member.name)}
                   aria-current={member.siren === siren ? "page" : undefined}
                 >
                   <Icon name="company" size={16} />

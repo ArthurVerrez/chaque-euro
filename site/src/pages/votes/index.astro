@@ -1,4 +1,5 @@
 ---
+import { ballotPath } from "../../lib/paths";
 import Democracy from "../../layouts/Democracy.astro";
 import Icon from "../../components/Icon.astro";
 import PublicTable from "../../components/PublicTable.astro";
@@ -49,7 +50,7 @@ const data = await getPublicBallots(Astro.url.searchParams);
       rows={data.ballots.map((b) => [
         { text: formatDate(b.voted_on) },
         { text: b.chamber === "AN" ? "Assemblée nationale" : "Sénat" },
-        { text: `${b.number} · ${b.title}`, href: `/votes/${b.id}` },
+        { text: `${b.number} · ${b.title}`, href: ballotPath(b.id, b.title) },
       ])}
     />
     <PublicPagination page={data.page} count={data.count} />

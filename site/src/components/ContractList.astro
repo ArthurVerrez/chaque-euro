@@ -1,4 +1,5 @@
 ---
+import { organisationPath } from "../lib/paths";
 import Icon from "./Icon.astro";
 import type { Contract, ContractRole } from "../lib/data";
 import { formatDate, formatEuros } from "../lib/format";
@@ -12,6 +13,7 @@ interface Props {
 const { contracts, role, caption } = Astro.props;
 const flags: Record<string, string> = {
   aberrant: "Montant jugé aberrant par le consolidateur",
+  aberrant_kept: "Jugé aberrant par le consolidateur, compté tel que déclaré (moins de 10 M€)",
   suspect: "Montant inhabituel selon le consolidateur, compté tel que déclaré",
   hors_norme: "Montant de remplissage (1 € ou moins, suite de 9 ou au moins 999 999 999 €)",
   subsequent: "Marché subséquent d'un accord-cadre déjà compté",
@@ -31,7 +33,9 @@ const flags: Record<string, string> = {
             <Icon name="contract" size={15} />
             {role === "titulaire" ? (
               contract.buyerSiren ? (
-                <a href={`/organisation/${contract.buyerSiren}`}>{contract.buyerName}</a>
+                <a href={organisationPath(contract.buyerSiren, contract.buyerName)}>
+                  {contract.buyerName}
+                </a>
               ) : (
                 <span>{contract.buyerName}</span>
               )

@@ -1,4 +1,11 @@
 ---
+import {
+  communePath,
+  departementPath,
+  localExecutivePath,
+  organisationPath,
+  parseRef,
+} from "../../lib/paths";
 import CommuneLocalMoney from "../../components/CommuneLocalMoney.astro";
 import CommuneFunctions from "../../components/CommuneFunctions.astro";
 import Answer from "../../components/Answer.astro";
@@ -16,18 +23,25 @@ import ShareBar from "../../components/ShareBar.astro";
 import Term from "../../components/Term.astro";
 import Toc from "../../components/Toc.astro";
 import Base from "../../layouts/Base.astro";
-import { getCommuneFunctions, getCommuneLocal, getCommune, type FinanceLine } from "../../lib/data";
+import {
+  getCommuneFunctions,
+  getCommuneLocal,
+  getCommune,
+  getLargeCitySlug,
+  type FinanceLine,
+} from "../../lib/data";
 import { communeFlow } from "../../lib/flows";
 import { NBSP, formatEuro, formatEuros, formatNumber } from "../../lib/format";
 
-const insee = Astro.params.insee ?? "";
-const commune = /^[0-9][0-9AB][0-9]{3}$/.test(insee)
-  ? await getCommune(insee, Number(Astro.url.searchParams.get("annee")))
-  : null;
+const insee = parseRef("commune", Astro.params.insee) ?? "";
+const commune = insee ? await getCommune(insee, Number(Astro.url.searchParams.get("annee"))) : null;
 if (!commune) Astro.response.status = 404;
+const pagePath = commune ? communePath(insee, commune.name) : Astro.url.pathname;
+if (Astro.url.pathname !== pagePath) return Astro.redirect(`${pagePath}${Astro.url.search}`, 301);
 const accounts = commune?.accounts;
 const local = commune ? await getCommuneLocal(insee) : null;
 const functions = accounts ? await getCommuneFunctions(insee, accounts.year) : null;
+const largeCity = commune ? await getLargeCitySlug(insee) : null;
 
 const find = (lines: FinanceLine[], item: string): FinanceLine | undefined =>
   lines.find((entry) => entry.item === item);
@@ -59,7 +73,7 @@ const history = (commune?.history ?? []).map((entry) => ({
   debt: find(entry.lines, "dette"),
 }));
 const yearHref = (year: number) =>
-  year === commune?.latestYear ? `/commune/${insee}` : `/commune/${insee}?annee=${year}`;
+  year === commune?.latestYear ? pagePath : `${pagePath}?annee=${year}`;
 const perCapita = (entry: FinanceLine | undefined) =>
   entry?.perCapita != null ? formatEuro(entry.perCapita) : "n.d.";
 const figures = accounts
@@ -113,7 +127,7 @@ const title = commune
               { label: "Communes", href: "/communes" },
               {
                 label: commune.departmentName ?? "Département",
-                href: `/departement/${commune.departmentCode}`,
+                href: departementPath(commune.departmentCode ?? "", commune.departmentName ?? ""),
               },
               { label: commune.name },
             ]}
@@ -139,7 +153,7 @@ const title = commune
             {commune.location && (
               <Locator
                 location={commune.location}
-                href={`/departement/${commune.departmentCode}`}
+                href={departementPath(commune.departmentCode ?? "", commune.departmentName ?? "")}
                 label={`${commune.name} dans le département ${commune.departmentName} : voir la carte des communes`}
               />
             )}
@@ -171,11 +185,22 @@ const title = commune
               Votre député et vos sénateurs
             </a>
           </p>
+          {largeCity && (
+            <p class="representatives">
+              <a href={`/analyses/grandes-villes/${largeCity}`}>
+                <Icon name="analysis" size={18} />
+                {commune.name} parmi les grandes villes
+              </a>
+            </p>
+          )}
           {commune.mayor && (
             <p class="mayor">
               <Icon name="person" size={18} />
               <span>
-                Maire : <a href={`/elus/locaux/${commune.mayor.id}`}>{commune.mayor.name}</a>
+                Maire :{" "}
+                <a href={localExecutivePath(commune.mayor.id, commune.mayor.name)}>
+                  {commune.mayor.name}
+                </a>
                 {commune.mayor.allowanceCap && (
                   <>
                     {" "}
@@ -191,8 +216,12 @@ const title = commune
               <Icon name="intercommunalite" size={18} />
               <span>
                 <Term id="intercommunalite">Intercommunalité</Term> :{" "}
-                {commune.epci.hasPage ? (
-                  <a href={`/organisation/${commune.epci.siren}#comptes`}>{commune.epci.name}</a>
+                {commune.epci.pageName ? (
+                  <a
+                    href={`${organisationPath(commune.epci.siren, commune.epci.pageName)}#comptes`}
+                  >
+                    {commune.epci.name}
+                  </a>
                 ) : (
                   commune.epci.name
                 )}
@@ -378,7 +407,7 @@ const title = commune
           <Provenance provenance={commune.provenance} />
         </section>
 
-        {functions && <CommuneFunctions data={functions} />}
+        {functions && <CommuneFunctions data={functions} path={pagePath} />}
 
         <section class="section" id="recettes" aria-labelledby="titre-recettes">
           <div class="section-head">

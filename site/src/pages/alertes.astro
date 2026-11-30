@@ -1,4 +1,5 @@
 ---
+import { campaignPath } from "../lib/paths";
 import Democracy from "../layouts/Democracy.astro";
 import Icon from "../components/Icon.astro";
 import PublicTable from "../components/PublicTable.astro";
@@ -85,7 +86,10 @@ const data = await getDemocracyAlerts(filters);
       caption="Candidats et statut officiel"
       columns={["Candidat", "Élection et territoire", "Statut officiel", "Publication"]}
       rows={data.rows.map((r) => [
-        { text: r.candidate_name, href: `/campagnes/${r.election_id}/${r.candidate_id}` },
+        {
+          text: r.candidate_name,
+          href: campaignPath(r.election_id, r.candidate_id, r.candidate_name),
+        },
         { text: `${electionLabels[r.election_id]} · ${r.territory_code}` },
         { text: r.official_status },
         { text: formatDate(r.observed_on) },

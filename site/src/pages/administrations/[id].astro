@@ -1,4 +1,5 @@
 ---
+import { administrationPath, communePath, parseRef } from "../../lib/paths";
 import Base from "../../layouts/Base.astro";
 import Answer from "../../components/Answer.astro";
 import Breadcrumbs from "../../components/Breadcrumbs.astro";
@@ -7,8 +8,10 @@ import Provenance from "../../components/Provenance.astro";
 import { getAdministration } from "../../lib/data";
 import { formatDate, formatNumber } from "../../lib/format";
 import DocumentContent from "../../components/DocumentContent.astro";
-const data = await getAdministration(Astro.params.id ?? "");
+const data = await getAdministration(parseRef("administration", Astro.params.id) ?? "");
 if (!data) return Astro.redirect("/404", 302);
+const pagePath = administrationPath(data.row.id, data.row.name_public);
+if (Astro.url.pathname !== pagePath) return Astro.redirect(`${pagePath}${Astro.url.search}`, 301);
 const { row } = data;
 ---
 
@@ -72,7 +75,7 @@ const { row } = data;
           <ul class="document-results">
             {data.parents.map((parent) => (
               <li>
-                <a href={`/administrations/${parent.id}`}>{parent.name_public}</a>
+                <a href={administrationPath(parent.id, parent.name_public)}>{parent.name_public}</a>
               </li>
             ))}
           </ul>
@@ -93,7 +96,7 @@ const { row } = data;
           <ul class="document-results">
             {data.children.map((child) => (
               <li>
-                <a href={`/administrations/${child.id}`}>{child.name_public}</a>
+                <a href={administrationPath(child.id, child.name_public)}>{child.name_public}</a>
               </li>
             ))}
           </ul>
@@ -108,7 +111,7 @@ const { row } = data;
             <ul>
               {data.coverage.map((commune) => (
                 <li>
-                  <a href={`/commune/${commune.insee}`}>{commune.name}</a>
+                  <a href={communePath(commune.insee, commune.name)}>{commune.name}</a>
                 </li>
               ))}
             </ul>
