@@ -3,4 +3,10 @@ Disallow: /recherche
 Disallow: /*?
 Disallow: /telechargements/fichiers/
 
+User-agent: PerplexityBot
+Crawl-delay: 10
+Disallow: /recherche
+Disallow: /*?
+Disallow: /telechargements/fichiers/
+
 Sitemap: https://chaqueeuro.fr/sitemap.xml
