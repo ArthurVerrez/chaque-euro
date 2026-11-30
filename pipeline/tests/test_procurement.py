@@ -255,10 +255,10 @@ class ContractDatingTests(unittest.TestCase):
                         '55555555500055', 0, true, null, '2025-03-01'),
                     ('LOT2', 'atexo', 'Lot 2 voirie', '2025-02-01', 12345.67,
                         '77777777700077', 0, true, null, '2025-03-01'),
-                    ('AC', 'atexo', 'Accord-cadre', '2024-01-10', 500000.0,
+                    ('AC2024-01', 'atexo', 'Accord-cadre', '2024-01-10', 500000.0,
                         '66666666600066', 0, true, null, '2024-02-01'),
                     ('MS', 'atexo', 'Marché subséquent', '2024-06-10', 80000.0,
-                        '66666666600066', 0, true, 'AC', '2024-07-01'))
+                        '66666666600066', 0, true, 'AC202401', '2024-07-01'))
                     v(uid, feed, subject, notified, amount, holder, version, current,
                         framework, published);
             """)
@@ -275,7 +275,7 @@ class ContractDatingTests(unittest.TestCase):
                 """).fetchall(),
                 [
                     ("20250964", "2025-06-11", 2, None, True),
-                    ("AC", "2024-01-10", 1, None, True),
+                    ("AC2024-01", "2024-01-10", 1, None, True),
                     ("LOT1", "2025-02-01", 1, None, True),
                     ("LOT2", "2025-02-01", 2, None, True),
                     ("MS", "2024-06-10", 1, "subsequent", False),
@@ -391,6 +391,7 @@ class ProcurementAmountTests(unittest.TestCase):
                     ('suspect', 90000.0, 90000.0, 'suspect'),
                     ('suspect-cap', 999999999.0, 999999999.0, 'suspect'),
                     ('no-estimate', 5000000000.0, null, 'aberrant'),
+                    ('plausible', 80000.0, 4167.0, 'aberrant'),
                     ('unflagged-cap', 999999999.0, 1000.0, null))
                     v(uid, declared, estimate, flag);
             """)
@@ -430,6 +431,7 @@ class ProcurementAmountTests(unittest.TestCase):
                     ("clean", 50000.0, 50000.0, False, True),
                     ("estimated", 200000.0, 5000000000.0, True, False),
                     ("no-estimate", None, 5000000000.0, False, False),
+                    ("plausible", 80000.0, 80000.0, False, True),
                     ("suspect", 90000.0, 90000.0, False, True),
                     ("suspect-cap", 999999999.0, 999999999.0, False, False),
                     ("unflagged-cap", 999999999.0, 999999999.0, False, False),

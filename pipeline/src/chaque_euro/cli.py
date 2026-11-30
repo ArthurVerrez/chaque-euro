@@ -5,7 +5,7 @@ from pathlib import Path
 
 from .build import build, pipeline_hash
 from .fetch import FetchRecord, fetch
-from .publish import gate, late_sources, prepare_database, update_freshness
+from .publish import gate, late_sources, prepare_database, quality, update_freshness
 from .registry import load_registry
 
 REPO_ROOT = Path(__file__).resolve().parents[3]
@@ -39,7 +39,8 @@ def unchanged(records: dict[str, FetchRecord], published_build: Path) -> bool:
 def main() -> None:
     parser = argparse.ArgumentParser(prog="chaque-euro")
     parser.add_argument(
-        "command", choices=["fetch", "run", "gate", "prepare-db", "update-freshness", "late"]
+        "command",
+        choices=["fetch", "run", "gate", "quality", "prepare-db", "update-freshness", "late"],
     )
     parser.add_argument("--raw-dir", type=Path, default=REPO_ROOT / "data" / "raw")
     parser.add_argument("--build-dir", type=Path, default=REPO_ROOT / "data" / "build")
@@ -56,6 +57,11 @@ def main() -> None:
         if not args.candidate:
             parser.error("gate requires --candidate")
         raise SystemExit(0 if gate(args.candidate, args.published_db) else 1)
+    if args.command == "quality":
+        if not args.candidate:
+            parser.error("quality requires --candidate")
+        print("\n".join(quality(args.candidate, args.published_db)))
+        return
     if args.command == "prepare-db":
         if not args.candidate or not args.output_db:
             parser.error("prepare-db requires --candidate and --output-db")

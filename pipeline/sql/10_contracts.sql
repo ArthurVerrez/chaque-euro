@@ -189,24 +189,39 @@ with retained as (
                 source_url, declared_amount desc nulls last, amount desc nulls last) as details
     from contract_rows group by uid
 )
-select uid, holders, details.amount as amount, details.declared_amount as declared_amount,
-    details.amount_estimated as amount_estimated,
+select uid, holders,
+    if(kept_aberrant, details.declared_amount, details.amount) as amount,
+    details.declared_amount as declared_amount,
+    details.amount_estimated and not kept_aberrant as amount_estimated,
     case
+        when kept_aberrant then 'aberrant_kept'
         when details.amount_flag = 'aberrant' then 'aberrant'
         when details.amount between 0.001 and 1 or details.amount >= 999999999
-            or details.amount >= 9999999 and regexp_full_match(details.amount::varchar, '9+(\.0+)?')
+            or details.amount >= 9999999
+                and regexp_full_match(details.amount::varchar, '9+(\.[0-9]+)?')
             then 'hors_norme'
         else details.amount_flag
     end as amount_flag,
-    coalesce(coalesce(amount_flag, 'suspect') = 'suspect' and details.amount > 0, false) as counted
-from retained;
+    coalesce(
+        (amount_flag is null or amount_flag in ('suspect', 'aberrant_kept'))
+            and if(kept_aberrant, details.declared_amount, details.amount) > 0,
+        false
+    ) as counted
+from (
+    select *, details.amount_flag = 'aberrant'
+        and details.declared_amount > 1 and details.declared_amount < 10000000 as kept_aberrant
+    from retained
+);
 
 update contract_amounts set amount_flag = 'subsequent', counted = false
 where counted and uid in (
     select child.uid
     from contract_rows child
     join contract_rows parent
-        on parent.buyer_siren = child.buyer_siren and parent.record_id = child.framework_id
+        on parent.buyer_siren = child.buyer_siren
+        and regexp_replace(lower(parent.record_id), '[^a-z0-9]', '', 'g')
+            = regexp_replace(lower(child.framework_id), '[^a-z0-9]', '', 'g')
     join contract_amounts framework on framework.uid = parent.uid
     where parent.uid <> child.uid and framework.counted
+        and length(regexp_replace(child.framework_id, '[^A-Za-z0-9]', '', 'g')) >= 6
 );

@@ -10,7 +10,7 @@ from pathlib import Path
 from chaque_euro.build import pipeline_hash
 from chaque_euro.cli import unchanged
 from chaque_euro.fetch import FetchRecord
-from chaque_euro.publish import gate, late_sources, prepare_database, update_freshness
+from chaque_euro.publish import gate, late_sources, prepare_database, quality, update_freshness
 
 
 class PublicationTest(unittest.TestCase):
@@ -26,6 +26,45 @@ class PublicationTest(unittest.TestCase):
             db.execute("create table records (id integer)")
             db.executemany("insert into records values (?)", [(i,) for i in range(count)])
         return path
+
+    def test_quality_reports_jumps_falling_cumulative_months_and_repeated_contracts(self) -> None:
+        def build(name: str, amount: float, won: float, revenue: float, copies: int) -> Path:
+            path = self.root / name
+            with sqlite3.connect(path) as db:
+                db.executescript("""
+                    create table timeline (series text, year integer, value real);
+                    create table orgs (siren text, name text, won_amount real,
+                        awarded_amount real);
+                    create table contracts (buyer_siren text, notified_on text, subject text,
+                        declared_amount real);
+                    create table state_monthly (year integer, month integer, spending real,
+                        revenue real);
+                """)
+                db.execute("insert into timeline values ('contracts_amount', 2024, ?)", (amount,))
+                db.execute("insert into orgs values ('1', 'UGAP', ?, 0)", (won,))
+                db.executemany(
+                    "insert into contracts values ('1', '2024-01-01', 'Objet', ?)",
+                    [(float(i // 2),) for i in range(1, copies)],
+                )
+                db.executemany(
+                    "insert into state_monthly values (2026, ?, ?, ?)",
+                    [(8, 300.0, 224.9), (9, 348.2, revenue)],
+                )
+            return path
+
+        published = build("quality-old.sqlite", 200e9, 30e9, 270.0, 3)
+        self.assertEqual(
+            quality(build("quality-same.sqlite", 210e9, 30.5e9, 270.0, 3), published), []
+        )
+        self.assertEqual(
+            quality(build("quality-new.sqlite", 260e9, 58e9, 219.1, 2003), published),
+            [
+                "Budget de l'État : recettes cumulées en baisse en 09/2026",
+                "Marchés notifiés en 2024 : 200,0 Md€ → 260,0 Md€",
+                "UGAP (remportés) : 30,0 Md€ → 58,0 Md€",
+                "Marchés identiques (acheteur, date, objet, montant) : 0 → 1000",
+            ],
+        )
 
     def test_gate_allows_exactly_twenty_percent_drop_and_additions(self) -> None:
         candidate = self.database("new.sqlite", 8)
