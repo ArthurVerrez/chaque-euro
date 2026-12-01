@@ -105,6 +105,6 @@ Les pull requests sont bienvenues. Les conventions du dépôt sont dans [AGENTS.
 
 ## Licence
 
-Code : [GNU AGPL-3.0](LICENSE), copyright 2026 Arthur Verrez.
+Code : [GNU AGPL-3.0](LICENSE), copyright 2026 Polastra.
 
 Données calculées : [Licence Ouverte 2.0](https://www.data.gouv.fr/pages/legal/licences/etalab-2-0). Citez Chaque Euro avec un lien. Chaque source garde sa propre licence, indiquée sur [/methodologie](https://chaqueeuro.fr/methodologie).
