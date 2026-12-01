@@ -176,7 +176,11 @@ function missing(message: string): CallToolResult {
 
 export function createMcpServer(): McpServer {
   const server = new McpServer(
-    { name: "Chaque Euro", version: "1.0.0" },
+    {
+      name: "Chaque Euro",
+      version: "1.0.0",
+      icons: [{ src: `${PUBLIC_ORIGIN}/icon-tile.png`, mimeType: "image/png", sizes: ["512x512"] }],
+    },
     { instructions: INSTRUCTIONS },
   );
 
