@@ -9,7 +9,7 @@ import { PUBLIC_ORIGIN } from "../lib/site";
 interface Client {
   name: string;
   steps: string;
-  snippet: string;
+  snippet?: string;
   install?: { label: string; href: string };
 }
 
@@ -31,8 +31,11 @@ const groups: { id: string; title: string; icon: IconName; clients: Client[] }[]
       {
         name: "ChatGPT",
         steps:
-          "Paramètres, Applications\u00a0: activez le mode développeur dans les paramètres avancés, puis créez une application avec cette adresse, sans authentification. Selon votre abonnement.",
-        snippet: endpoint,
+          "Installez le plugin Chaque Euro depuis sa fiche dans ChatGPT. Aucune configuration.",
+        install: {
+          label: "Installer",
+          href: "https://chatgpt.com/plugins/plugin_asdk_app_6afaf9aa6ccc8191889a2d05d6a56470",
+        },
       },
       {
         name: "Le Chat (Mistral)",
@@ -145,12 +148,14 @@ const examples = [
               <h3>{client.name}</h3>
               <p>{client.steps}</p>
               <div class="use">
-                <pre class="snippet"><code>{client.snippet}</code></pre>
+                {client.snippet && <pre class="snippet"><code>{client.snippet}</code></pre>}
                 <div class="actions">
-                  <button type="button" data-copy={client.snippet}>
-                    <Icon name="copy" size={16} />
-                    <span>Copier</span>
-                  </button>
+                  {client.snippet && (
+                    <button type="button" data-copy={client.snippet}>
+                      <Icon name="copy" size={16} />
+                      <span>Copier</span>
+                    </button>
+                  )}
                   {client.install && (
                     <a class="install" href={client.install.href}>
                       <Icon name="download" size={16} />

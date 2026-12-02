@@ -38,9 +38,10 @@ Chaque chiffre renvoie au fichier de son producteur et au code de ce dépôt qui
 Le serveur MCP en lecture seule `https://chaqueeuro.fr/mcp` donne à Claude, ChatGPT, Le Chat, Codex et aux autres assistants les mêmes données que le site, avec leurs sources. Aucun compte n'est nécessaire.
 
 - **Claude** (offre gratuite comprise) : dans les connecteurs, ajoutez un connecteur personnalisé avec cette adresse, sans connexion.
+- **ChatGPT** : installez le [plugin Chaque Euro](https://chatgpt.com/plugins/plugin_asdk_app_6afaf9aa6ccc8191889a2d05d6a56470).
 - **Claude Code** : `claude mcp add --transport http chaque-euro https://chaqueeuro.fr/mcp`
 - **Codex** : `codex mcp add chaque-euro --url https://chaqueeuro.fr/mcp`
-- **Autres** : ajoutez un serveur MCP distant (Streamable HTTP) avec la même adresse. Les instructions pour ChatGPT, Le Chat, Gemini CLI, Cursor, VS Code et Windsurf sont sur [chaqueeuro.fr/ia](https://chaqueeuro.fr/ia).
+- **Autres** : ajoutez un serveur MCP distant (Streamable HTTP) avec la même adresse. Les instructions pour Le Chat, Gemini CLI, Cursor, VS Code et Windsurf sont sur [chaqueeuro.fr/ia](https://chaqueeuro.fr/ia).
 
 Ses 33 outils reprennent les pages du site et sont définis dans [`site/src/lib/mcp.ts`](site/src/lib/mcp.ts).
 
