@@ -54,7 +54,7 @@ const euros = (value: number | null) => (value === null ? "n.d." : formatEuros(v
               <table>
                 <thead>
                   <tr>
-                    <th scope="col">Bénéficiaire et base</th>
+                    <th scope="col">Bénéficiaire</th>
                     <th scope="col" class="num">
                       Taux
                     </th>
@@ -69,8 +69,6 @@ const euros = (value: number | null) => (value === null ? "n.d." : formatEuros(v
                       <th scope="row">
                         {recipients[row.authority] ?? row.authority}
                         {row.zone && <span class="detail">{row.zone}</span>}
-                        {row.authorityName && <span class="detail muted">{row.authorityName}</span>}
-                        <span class="detail">Base : {euros(row.base)}</span>
                         {row.surtaxRate !== null && row.surtaxRate > 0 && (
                           <span class="detail">Majoration : {rate(row.surtaxRate)}</span>
                         )}
@@ -86,7 +84,7 @@ const euros = (value: number | null) => (value === null ? "n.d." : formatEuros(v
             )}
             {rows.length > 0 && (
               <details>
-                <summary>Bases par habitant et médianes</summary>
+                <summary>Bases et bénéficiaires</summary>
                 <table>
                   <thead>
                     <tr>
@@ -105,6 +103,10 @@ const euros = (value: number | null) => (value === null ? "n.d." : formatEuros(v
                         <th scope="row">
                           {recipients[row.authority]}
                           {row.zone && <span class="detail">{row.zone}</span>}
+                          {row.authorityName && (
+                            <span class="detail muted">{row.authorityName}</span>
+                          )}
+                          <span class="detail">Base : {euros(row.base)}</span>
                         </th>
                         <td class="num">
                           {row.basePerCapita === null ? "n.d." : formatEuro(row.basePerCapita)}

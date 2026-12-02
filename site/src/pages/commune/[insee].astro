@@ -148,7 +148,6 @@ const title = commune
                 <Icon name="town" />
                 <h1>{commune.name}</h1>
               </div>
-              {answer && <Answer text={answer} />}
             </div>
             {commune.location && (
               <Locator
@@ -157,6 +156,7 @@ const title = commune
                 label={`${commune.name} dans le département ${commune.departmentName} : voir la carte des communes`}
               />
             )}
+            {answer && <Answer text={answer} />}
           </div>
           {commune.insee === "75056" && (
             <p class="caveat">Paris inclut ses dépenses de département depuis 2019.</p>
@@ -509,8 +509,12 @@ const title = commune
   .intro {
     display: grid;
     grid-template-columns: minmax(0, 1fr) auto;
-    gap: 1.5rem;
+    column-gap: 1.5rem;
     align-items: start;
+  }
+
+  .intro > :global(.answer) {
+    grid-column: 1 / -1;
   }
 
   .intro :global(.locator) {

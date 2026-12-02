@@ -30,7 +30,7 @@ const width = (value: number) => Math.max(percent(value), value > 0 ? 0.5 : 0);
     <Icon name="bars" size={18} />
     {caption}
   </figcaption>
-  <ol>
+  <ol class="mobile-rows">
     {items.map((item) => (
       <li title={`${item.label} : ${item.display}`}>
         <span class="label">
@@ -48,6 +48,11 @@ const width = (value: number) => Math.max(percent(value), value > 0 ? 0.5 : 0);
       </li>
     ))}
   </ol>
+  {items.length > 6 && (
+    <details class="all-rows">
+      <summary>Voir tout ({items.length})</summary>
+    </details>
+  )}
 </figure>
 
 <style>

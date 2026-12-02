@@ -274,30 +274,6 @@ const figures = departement
     display: none;
   }
 
-  .all-rows summary {
-    display: flex;
-    align-items: center;
-    gap: 0.375rem;
-    width: fit-content;
-    min-height: 44px;
-    margin-top: 0.5rem;
-    color: var(--link);
-    font-weight: 650;
-    list-style: none;
-  }
-
-  .all-rows summary::-webkit-details-marker {
-    display: none;
-  }
-
-  .all-rows summary::after {
-    content: "+";
-  }
-
-  .all-rows[open] summary::after {
-    content: "−";
-  }
-
   @media (max-width: 40rem) {
     table {
       table-layout: fixed;
