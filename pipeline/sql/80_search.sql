@@ -20,8 +20,13 @@ select
     insee,
     department_name || ' (' || department_code || ')',
     population,
-    unligatured(name)
+    concat_ws(' ', unligatured(name), department_code, postcodes)
 from communes
+left join (
+    select insee, string_agg(postcode, ' ' order by postcode) as postcodes
+    from commune_postcodes
+    group by insee
+) using (insee)
 union all
 select
     display_name,

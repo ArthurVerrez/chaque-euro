@@ -1546,7 +1546,14 @@ function ftsQuery(query: string): string | null {
     .join(" ");
 }
 
+export function communeCode(query: string): string | null {
+  const compact = query.replace(/\s/g, "");
+  return /^[0-9][0-9AB][0-9]{3}$/i.test(compact) ? compact.toUpperCase() : null;
+}
+
 export async function search(query: string): Promise<SearchResult[]> {
+  const code = communeCode(query);
+  if (code) return searchCommuneCode(code);
   const match = ftsQuery(query);
   if (!match) return [];
   const { results } = await db()
@@ -1608,7 +1615,7 @@ export async function search(query: string): Promise<SearchResult[]> {
   return [...topics, ...entities].sort((a, b) => order.indexOf(a.group) - order.indexOf(b.group));
 }
 
-export async function searchCommuneCode(code: string): Promise<SearchResult[]> {
+async function searchCommuneCode(code: string): Promise<SearchResult[]> {
   const { results } = await db()
     .prepare(
       "select insee, name, department_name, department_code, insee = ?1 as by_insee from communes where insee = ?1 or insee in (select insee from commune_postcodes where postcode = ?1) order by by_insee, population desc",

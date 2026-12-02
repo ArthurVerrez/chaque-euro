@@ -20,8 +20,13 @@ class SearchTests(unittest.TestCase):
                     ('775672272', 'CRF'), ('552081317', 'EDF')) t(siren, acronym);
                 create table communes as select * from (values
                     ('Lyon', '69123', 'Rhône', '69', 500000),
-                    ('Œuilly', '02566', 'Aisne', '02', 300)) t(name, insee,
-                    department_name, department_code, population);
+                    ('Œuilly', '02566', 'Aisne', '02', 300),
+                    ('Saint-Ouen-sur-Seine', '93070', 'Seine-Saint-Denis', '93', 51000),
+                    ('Saint-Ouen-l''Aumône', '95572', 'Val-d''Oise', '95', 24000))
+                    t(name, insee, department_name, department_code, population);
+                create table commune_postcodes as select * from (values
+                    ('69001', '69123'), ('93400', '93070'), ('95310', '95572'))
+                    t(postcode, insee);
                 create table public_people as select 'PA1' as id,
                     'Élodie Députée' as display_name, 'deputy' as role_kind,
                     'Rhône' as territory_label, null as group_label, 1 as active;
@@ -58,6 +63,9 @@ class SearchTests(unittest.TestCase):
                 ('"sgar"*', ("Service public", "service")),
                 ('"oeuilly"*', ("Commune", "02566")),
                 ('"œuilly"*', ("Commune", "02566")),
+                ('"saint"* "ouen"* "93"*', ("Commune", "93070")),
+                ('"saint"* "ouen"* "95310"*', ("Commune", "95572")),
+                ('"lyon"* "69001"*', ("Commune", "69123")),
             ]:
                 with self.subTest(query=query):
                     self.assertEqual(
