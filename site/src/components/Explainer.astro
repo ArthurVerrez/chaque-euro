@@ -20,12 +20,17 @@ const { title } = Astro.props;
 
 <style>
   .explainer {
+    margin-top: 1rem;
     border: 1px solid #d5e2f7;
     border-radius: var(--radius);
     background: #eef4fd;
     color: var(--text-secondary);
     font-size: 1rem;
     line-height: 1.6;
+  }
+
+  .explainer + .explainer {
+    margin-top: 0.5rem;
   }
 
   .explainer:not([open]) {
