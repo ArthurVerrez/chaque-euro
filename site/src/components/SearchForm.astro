@@ -170,7 +170,7 @@ const {
     box-shadow: 0 12px 32px rgb(7 22 49 / 18%);
   }
 
-  .suggestions a {
+  .suggestions :global(a) {
     display: flex;
     flex-direction: column;
     justify-content: center;
@@ -182,22 +182,22 @@ const {
     text-decoration: none;
   }
 
-  .suggestions a:hover,
-  .suggestions a[aria-selected="true"] {
+  .suggestions :global(a:hover),
+  .suggestions :global(a[aria-selected="true"]) {
     background: var(--navy-50);
   }
 
-  .suggestions li:last-child a {
+  .suggestions :global(li:last-child a) {
     color: var(--link);
   }
 
-  .suggestions .note {
+  .suggestions :global(.note) {
     color: var(--text-secondary);
     font-size: 0.8125rem;
     font-weight: 400;
   }
 
-  .suggestions .note:empty {
+  .suggestions :global(.note:empty) {
     display: none;
   }
 
