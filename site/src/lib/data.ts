@@ -1623,7 +1623,10 @@ export async function search(query: string): Promise<SearchResult[]> {
     detail: "",
   }));
   const order = ["Thèmes", "Responsables publics", "Élus", "Communes", "Organisations"];
-  return [...topics, ...entities].sort((a, b) => order.indexOf(a.group) - order.indexOf(b.group));
+  return [...topics, ...entities].sort(
+    (a, b) =>
+      closeness(b.name) - closeness(a.name) || order.indexOf(a.group) - order.indexOf(b.group),
+  );
 }
 
 async function searchCommuneCode(code: string): Promise<SearchResult[]> {
