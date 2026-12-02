@@ -1558,7 +1558,10 @@ export async function search(query: string): Promise<SearchResult[]> {
   if (!match) return [];
   const { results } = await db()
     .prepare(
-      "select name, kind, ref, detail, weight from search where search match ?1 order by kind = 'Responsable public' desc, rank limit 80",
+      `select name, kind, ref, detail, weight from search
+       where rowid in (select rowid from search where search match ?1
+                       order by kind = 'Responsable public' desc, length(name) limit 100)
+          or rowid in (select rowid from search where search match ?1 order by weight desc limit 100)`,
     )
     .bind(match)
     .all<{ name: string; kind: string; ref: string; detail: string; weight: number }>();
