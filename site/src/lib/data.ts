@@ -1563,16 +1563,19 @@ export async function search(query: string): Promise<SearchResult[]> {
     .bind(match)
     .all<{ name: string; kind: string; ref: string; detail: string; weight: number }>();
   const normalized = normalizeSearch(query);
+  const closeness = (name: string) => {
+    const value = normalizeSearch(name);
+    return value === normalized ? 2 : value.startsWith(normalized) ? 1 : 0;
+  };
+  const perGroup = new Map<string, number>();
   const entities: SearchResult[] = results
     .sort(
       (a, b) =>
-        Number(normalizeSearch(b.name) === normalized) -
-          Number(normalizeSearch(a.name) === normalized) ||
+        closeness(b.name) - closeness(a.name) ||
         Number(b.kind === "Responsable public") - Number(a.kind === "Responsable public") ||
         b.weight - a.weight,
     )
-    .slice(0, 20)
-    .map((row) => ({
+    .map((row): SearchResult => ({
       group:
         row.kind === "Commune"
           ? "Communes"
@@ -1602,7 +1605,12 @@ export async function search(query: string): Promise<SearchResult[]> {
               : row.kind === "Élu"
                 ? personPath(row.ref, row.name)
                 : organisationPath(row.ref, row.name),
-    }));
+    }))
+    .filter((result) => {
+      const count = (perGroup.get(result.group) ?? 0) + 1;
+      perGroup.set(result.group, count);
+      return count <= 8;
+    });
   const topics: SearchResult[] = searchTopics(query).map((topic) => ({
     group: "Thèmes",
     kind: "Thème",
