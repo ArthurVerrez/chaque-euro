@@ -65,7 +65,7 @@ class RefreshTest(unittest.TestCase):
                 requests.append(dict(self.headers))
                 if self.path == "/error" or self.path in fail_paths:
                     self.send_error(503)
-                elif self.headers.get("If-None-Match") == '"v1"':
+                elif self.headers.get("If-None-Match") == '"v1"' and self.path not in responses:
                     self.send_response(304)
                     self.end_headers()
                 else:
@@ -120,6 +120,20 @@ class RefreshTest(unittest.TestCase):
         recovered = fetch_file(self.source, self.raw, False)
         self.assertIsNone(recovered.error)
         self.assertIsNone(recovered.failed_at)
+
+    def test_html_page_instead_of_file_keeps_previous_file(self) -> None:
+        from dataclasses import replace
+
+        first = fetch_file(self.source, self.raw, False)
+        self.responses["/challenge"] = b"\n<html>\n<head><script src='/_Incapsula_Resource'>"
+        challenged = replace(
+            self.source, file_url=self.source.file_url.replace("/data", "/challenge")
+        )
+        with self.assertLogs(level="WARNING"):
+            second = fetch_file(challenged, self.raw, True)
+        self.assertEqual(Path(first.path).read_bytes(), b"official data")
+        self.assertEqual(first.sha256, second.sha256)
+        self.assertIn("HTML page", second.error or "")
 
     def test_copied_sidecar_uses_current_raw_directory(self) -> None:
         import shutil

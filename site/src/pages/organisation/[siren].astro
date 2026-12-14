@@ -120,7 +120,7 @@ const rankText = ({ position, total }: Rank) =>
 const flowSummary = (flow: ContractFlow) => {
   const won = flow.role === "titulaire";
   const ranks = org?.ranks;
-  const top = flow.counterparts[0];
+  const top = flow.counterparts.find((counterpart) => counterpart.siren);
   const best =
     flow.years.length > 1
       ? flow.years.reduce((peak, year) => (year.amount > peak.amount ? year : peak))
@@ -129,7 +129,7 @@ const flowSummary = (flow: ContractFlow) => {
     ranks &&
       `Parmi les ${won ? "titulaires" : "acheteurs"} de marchés publics, ${org?.name} arrive au ${rankText(won ? ranks.won : ranks.awarded)}${won && ranks.activity ? `, et au ${rankText(ranks.activity)} dans son activité` : ""}.`,
     top &&
-      `${won ? "Premier acheteur" : "Premier titulaire"}${NBSP}: ${top.name}, ${formatPercent(Math.min(top.amount / flow.amount, 1))} du montant.`,
+      `${won ? "Premier acheteur identifié" : "Premier titulaire identifié"}${NBSP}: ${top.name}, ${formatPercent(Math.min(top.amount / flow.amount, 1))} du montant.`,
     best && `Année la plus forte${NBSP}: ${best.year}, avec ${formatEuros(best.amount)}.`,
   ]
     .filter(Boolean)

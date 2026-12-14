@@ -79,6 +79,12 @@ def sha256_of(path: Path) -> str:
     return digest.hexdigest()
 
 
+def _is_html(path: Path) -> bool:
+    with path.open("rb") as handle:
+        start = handle.read(1024).lstrip().lower()
+    return start.startswith((b"<!doctype html", b"<html"))
+
+
 def _cached(path: Path) -> FetchRecord | None:
     sidecar = _sidecar(path)
     if not path.exists() or not sidecar.exists():
@@ -184,6 +190,8 @@ def fetch_file(source: Source, raw_dir: Path, refresh: bool) -> FetchRecord:
             )
             final_url, _, modified = result.stdout.strip().partition("\n")
             etag = None
+        if not source.filename.endswith((".html", ".htm")) and _is_html(partial):
+            raise OSError(f"{final_url} returned an HTML page instead of {source.filename}")
         digest = sha256_of(partial)
         size = partial.stat().st_size
         partial.replace(path)
