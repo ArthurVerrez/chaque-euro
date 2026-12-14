@@ -5,7 +5,6 @@ import { pageNumber } from "./democracy";
 import { normalizeSearch, searchTopics } from "./topics";
 import {
   administrationPath,
-  campaignPath,
   communePath,
   departementPath,
   organisationPath,
@@ -105,6 +104,20 @@ export interface ContractFlow {
   provenance: Provenance;
 }
 
+export interface Rank {
+  position: number;
+  total: number;
+}
+
+interface RankRow {
+  won_rank: number;
+  won_total: number;
+  activity_rank: number;
+  activity_total: number;
+  awarded_rank: number;
+  awarded_total: number;
+}
+
 export interface GrantProgramme {
   code: string | null;
   label: string | null;
@@ -138,6 +151,8 @@ export interface Organisation {
   won: ContractFlow | null;
   awarded: ContractFlow | null;
   grants: Grants | null;
+  ranks: { won: Rank; activity: Rank | null; awarded: Rank } | null;
+  indexed: boolean;
   identity: Provenance;
 }
 
@@ -1095,8 +1110,22 @@ export async function getOrganisation(siren: string): Promise<Organisation | nul
       .bind(siren),
     db().prepare("select insee, name from communes where siren = ?1").bind(siren),
     db().prepare(SOURCES_QUERY),
+    db()
+      .prepare(
+        `select
+           (select count(*) from orgs where won_amount > o.won_amount) + 1 as won_rank,
+           (select count(*) from orgs where won_amount > 0) as won_total,
+           (select count(*) from orgs where activity = o.activity
+             and won_amount > o.won_amount) + 1 as activity_rank,
+           (select count(*) from orgs where activity = o.activity
+             and won_amount > 0) as activity_total,
+           (select count(*) from orgs where awarded_amount > o.awarded_amount) + 1 as awarded_rank,
+           (select count(*) from orgs where awarded_amount > 0) as awarded_total
+         from orgs o where siren = ?1`,
+      )
+      .bind(siren),
   ];
-  const [orgs, years, counterparts, contracts, programmes, largest, communes, sources] =
+  const [orgs, years, counterparts, contracts, programmes, largest, communes, sources, ranks] =
     await db().batch<Record<string, unknown>>(statements);
   const org = orgs?.results[0] as unknown as OrgRow | undefined;
   if (!org) return null;
@@ -1147,6 +1176,7 @@ export async function getOrganisation(siren: string): Promise<Organisation | nul
       : null;
 
   const commune = communes?.results[0] as { insee: string; name: string } | undefined;
+  const rank = ranks?.results[0] as unknown as RankRow | undefined;
   return {
     siren: org.siren,
     name: org.name,
@@ -1157,6 +1187,16 @@ export async function getOrganisation(siren: string): Promise<Organisation | nul
     won: flow("titulaire"),
     awarded: flow("acheteur"),
     grants,
+    ranks: rank
+      ? {
+          won: { position: rank.won_rank, total: rank.won_total },
+          activity: org.activity
+            ? { position: rank.activity_rank, total: rank.activity_total }
+            : null,
+          awarded: { position: rank.awarded_rank, total: rank.awarded_total },
+        }
+      : null,
+    indexed: org.won_amount + org.awarded_amount + org.grants_amount >= INDEXED_ORG_AMOUNT,
     identity: index.provenance(
       [index.cite("sirene", { siren: org.siren })],
       METHOD.identity,
@@ -4582,6 +4622,7 @@ export async function getCommuneFunctions(insee: string, year: number) {
 }
 
 export const SITEMAP_SIZE = 50000;
+export const INDEXED_ORG_AMOUNT = 5_000_000;
 type SitemapRow = { id: string; name: string; parent: string };
 
 const SITEMAP_SECTIONS = new Map<string, [string, (row: SitemapRow) => string]>([
@@ -4603,30 +4644,16 @@ const SITEMAP_SECTIONS = new Map<string, [string, (row: SitemapRow) => string]>(
     "organisations",
     [
       `select siren as id, name from orgs
-      where won_amount + awarded_amount + grants_amount >= 1000000
+      where won_amount + awarded_amount + grants_amount >= ${INDEXED_ORG_AMOUNT}
       order by won_amount + awarded_amount + grants_amount desc, siren`,
       (row) => organisationPath(row.id, row.name),
     ],
   ],
   [
-    "administrations",
-    [
-      "select id, name_public as name from administrations order by id",
-      (row) => administrationPath(row.id, row.name),
-    ],
-  ],
-  [
     "elus",
     [
-      "select id, display_name as name from public_people order by id",
+      "select id, display_name as name from public_people where active = 1 order by id",
       (row) => personPath(row.id, row.name),
-    ],
-  ],
-  [
-    "campagnes",
-    [
-      "select election_id as parent, candidate_id as id, candidate_name as name from campaign_accounts order by election_id, candidate_id",
-      (row) => campaignPath(row.parent, row.id, row.name),
     ],
   ],
 ]);

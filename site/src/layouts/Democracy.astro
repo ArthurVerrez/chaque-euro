@@ -16,13 +16,23 @@ interface Props {
   figures?: Figure[];
   provenance: Evidence;
   sections: { id: string; label: string; icon: IconName }[];
+  noindex?: boolean;
 }
-const { title, description, icon, answer, figures = [], provenance, sections } = Astro.props;
+const {
+  title,
+  description,
+  icon,
+  answer,
+  figures = [],
+  provenance,
+  sections,
+  noindex = false,
+} = Astro.props;
 const parent =
   Astro.url.pathname.replace(/\/$/, "") === "/elus" ? [] : [{ label: "Élus", href: "/elus" }];
 ---
 
-<Base title={title} description={description}>
+<Base title={title} description={description} noindex={noindex}>
   <header class="page-head">
     <div class="container">
       <Breadcrumbs items={[...parent, { label: title }]} />

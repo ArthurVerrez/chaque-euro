@@ -17,6 +17,7 @@ const { executive: e } = data;
   title={e.display_name}
   description={`Fonction publique dans le RNE : ${e.role_label}, ${e.territory_label}.`}
   icon="person"
+  noindex
   answer={`${e.role_label} · ${e.territory_label} (${e.department_code}).`}
   provenance={data.provenance}
   sections={[{ id: "fonction", label: "Fonction publique", icon: "town" }]}

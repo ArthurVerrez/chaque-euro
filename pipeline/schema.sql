@@ -53,6 +53,7 @@ CREATE TABLE orgs (
 CREATE INDEX orgs_won_amount ON orgs (won_amount);
 CREATE INDEX orgs_awarded_amount ON orgs (awarded_amount);
 CREATE INDEX orgs_grants_amount ON orgs (grants_amount);
+CREATE INDEX orgs_activity_won_amount ON orgs (activity, won_amount);
 
 CREATE TABLE org_years (
   siren TEXT NOT NULL,

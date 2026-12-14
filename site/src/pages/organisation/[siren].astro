@@ -24,9 +24,18 @@ import {
   getLocalAuthority,
   getOrganisationLobbying,
   getProcurementOpportunities,
+  type ContractFlow,
+  type Rank,
 } from "../../lib/data";
 import { kindIcon, type IconName } from "../../lib/icons";
-import { NBSP, formatEuros, formatNumber, formatSiren, plural } from "../../lib/format";
+import {
+  NBSP,
+  formatEuros,
+  formatNumber,
+  formatPercent,
+  formatSiren,
+  plural,
+} from "../../lib/format";
 
 const siren = parseRef("organisation", Astro.params.siren) ?? "";
 const org = siren ? await getOrganisation(siren) : null;
@@ -106,6 +115,30 @@ const answer =
 const flows = org
   ? [org.won, org.awarded].filter((flow) => flow !== null).sort((a, b) => b.amount - a.amount)
   : [];
+const rankText = ({ position, total }: Rank) =>
+  `${position === 1 ? "1er" : `${formatNumber(position)}e`} rang sur ${formatNumber(total)}`;
+const flowSummary = (flow: ContractFlow) => {
+  const won = flow.role === "titulaire";
+  const ranks = org?.ranks;
+  const top = flow.counterparts[0];
+  const best =
+    flow.years.length > 1
+      ? flow.years.reduce((peak, year) => (year.amount > peak.amount ? year : peak))
+      : null;
+  return [
+    ranks &&
+      `Parmi les ${won ? "titulaires" : "acheteurs"} de marchés publics, ${org?.name} arrive au ${rankText(won ? ranks.won : ranks.awarded)}${won && ranks.activity ? `, et au ${rankText(ranks.activity)} dans son activité` : ""}.`,
+    top &&
+      `${won ? "Premier acheteur" : "Premier titulaire"}${NBSP}: ${top.name}, ${formatPercent(Math.min(top.amount / flow.amount, 1))} du montant.`,
+    best && `Année la plus forte${NBSP}: ${best.year}, avec ${formatEuros(best.amount)}.`,
+  ]
+    .filter(Boolean)
+    .join(" ");
+};
+const summary = flows
+  .filter((flow) => flow.amount > 0)
+  .map(flowSummary)
+  .join(" ");
 const toc: { href: string; label: string; icon: IconName }[] = [
   { href: "#en-bref", label: "En bref", icon: "info" },
   ...(accounts
@@ -168,7 +201,7 @@ const description = answer ?? "Aucune donnée publique pour ce SIREN.";
 <Base
   title={title}
   description={description}
-  noindex={!org}
+  noindex={!org?.indexed}
   image={org ? `/partage/organisation/${org.siren}.png` : undefined}
 >
   {org ? (
@@ -211,6 +244,7 @@ const description = answer ?? "Aucune donnée publique pour ce SIREN.";
             </p>
           )}
           {answer && <Answer text={answer} />}
+          {summary && <p class="lead">{summary}</p>}
           {!answer && group && <p class="lead">Aucun marché ni versement recensé pour ce SIREN.</p>}
           {figures.length > 0 && <KeyFigures figures={figures} />}
           {org.commune && (

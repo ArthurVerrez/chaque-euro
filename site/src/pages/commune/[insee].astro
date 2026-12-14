@@ -72,6 +72,25 @@ const history = (commune?.history ?? []).map((entry) => ({
   savings: find(entry.lines, "epargne_brute"),
   debt: find(entry.lines, "dette"),
 }));
+const base = history.find(
+  (entry) => entry.year < (accounts?.year ?? 0) && entry.spending?.perCapita,
+);
+const firstYear = base?.year;
+const first = base?.spending?.perCapita;
+const change = first && spending?.perCapita != null ? spending.perCapita / first - 1 : null;
+const summary = [
+  change !== null &&
+    (Math.abs(change) < 0.05
+      ? `Ses dépenses par habitant sont restées stables depuis ${firstYear}.`
+      : `Depuis ${firstYear}, ses dépenses par habitant ont ${change > 0 ? "augmenté" : "baissé"} de ${formatNumber(Math.abs(change) * 100)}${NBSP}%.`),
+  debt?.perCapita === 0 && "Elle n’a pas de dette.",
+  debt?.perCapita &&
+    debt.median &&
+    `Sa dette atteint ${formatEuro(debt.perCapita)} par habitant, ${comparison(debt.perCapita, debt.median)}.`,
+]
+  .filter(Boolean)
+  .join(" ");
+
 const yearHref = (year: number) =>
   year === commune?.latestYear ? pagePath : `${pagePath}?annee=${year}`;
 const perCapita = (entry: FinanceLine | undefined) =>
@@ -157,6 +176,7 @@ const title = commune
               />
             )}
             {answer && <Answer text={answer} />}
+            {summary && <p class="lead">{summary}</p>}
           </div>
           {commune.insee === "75056" && (
             <p class="caveat">Paris inclut ses dépenses de département depuis 2019.</p>

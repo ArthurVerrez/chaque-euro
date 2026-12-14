@@ -45,6 +45,7 @@ const mandateRows = (items: typeof mandates) =>
   title={person.display_name}
   description={`Mandats et votes publics de ${person.display_name}, avec leurs sources officielles.`}
   icon="person"
+  noindex={!person.active}
   answer={`${publicRole ?? person.role_kind}${!minister && person.territory_label ? ` · ${person.territory_label}` : ""}. ${person.active ? "En fonction." : "Mandat terminé."}`}
   figures={metrics.map((m) => ({
     icon: "vote",
