@@ -148,7 +148,7 @@ def validate(con: duckdb.DuckDBPyConnection) -> None:
             and abs(a.balance+b.balance-c.balance)>1.01e6""",
         "health payers": """select year from health_payers group by year
             having count(*)<>6 or abs(sum(case when code='f000' then -amount
-            else amount end))>1e4""",
+            else amount end))>0.002*max(case when code='f000' then amount end)""",
         "ONDAM": """select year from social_ondam group by year having count(*)<>7 or
             abs(sum(case when code='total' then -amount else amount end))>3.51e8""",
         "family territorial total": """select annee,prestations from family_raw

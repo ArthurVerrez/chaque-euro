@@ -370,7 +370,7 @@ Une absence de licence explicite sur le portail ne fait pas obstacle à cette r�
 | `dss-branches-2026` | Annexe 3 XLSX, onglet II.tab5, projet initial pour 2026 | `social_branches` | 6 |
 | `dss-branches-2027` | Annexe 3 PDF, tableau 6, projet après mesures pour 2027 | `social_branches` | 6 |
 | `dss-ondam-2026` | Annexe 5 XLSX, constat 2024, prévision 2025 et objectif proposé 2026 | `social_ondam` | 21 |
-| `drees-sante-financeurs` | DCSi 2010-2025, cinq financeurs sans doublons et total publié | `health_payers` | 96 |
+| `drees-sante-financeurs` | DCSi 2010-2025, cinq financeurs sans doublons (sécurité sociale, autres administrations, organismes complémentaires, ménages, entreprises) et total publié ; avant 2021, leur somme reste sous le total de 0,1 % au plus | `health_payers` | 96 |
 | `drees-retraites` | EACR de mai 2026, tous régimes 2004-2024, effectifs et pension brute de droit direct | `pension_indicators` | 63 |
 | `cnaf-depenses` | Tous régimes, France entière, sélection de prestations 2013-2024 | `family_benefits` | 52 |
 | `unedic-finances` | Recettes, dépenses, soldes et dette 2011-2025 | `unemployment_accounts` | 15 |

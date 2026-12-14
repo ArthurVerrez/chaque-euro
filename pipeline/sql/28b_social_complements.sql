@@ -1,7 +1,7 @@
 create or replace table health_payers as
 select annee::integer as year, financeur as code, financeur_lib as label,
     montant::double as amount
-from health_raw where poste='d00000' and financeur in ('f000','f110','f120','f210','f220','f300');
+from health_raw where poste='d00000' and financeur in ('f000','f110','f120','f200','f300','f400');
 
 create or replace table pension_indicators as
 select "Année"::integer as year, "Sexe" as sex,
