@@ -72,6 +72,8 @@ class RefreshTest(unittest.TestCase):
                     self.send_response(200)
                     self.send_header("ETag", '"v1"')
                     self.send_header("Last-Modified", "Mon, 02 Nov 2026 00:00:00 GMT")
+                    if self.path == "/truncated":
+                        self.send_header("Content-Length", "100")
                     self.end_headers()
                     self.wfile.write(responses.get(self.path, b"official data"))
 
@@ -134,6 +136,20 @@ class RefreshTest(unittest.TestCase):
         self.assertEqual(Path(first.path).read_bytes(), b"official data")
         self.assertEqual(first.sha256, second.sha256)
         self.assertIn("HTML page", second.error or "")
+
+    def test_truncated_download_keeps_previous_file(self) -> None:
+        from dataclasses import replace
+
+        first = fetch_file(self.source, self.raw, False)
+        self.responses["/truncated"] = b"official data"
+        truncated = replace(
+            self.source, file_url=self.source.file_url.replace("/data", "/truncated")
+        )
+        with self.assertLogs(level="WARNING"):
+            second = fetch_file(truncated, self.raw, True)
+        self.assertEqual(Path(first.path).read_bytes(), b"official data")
+        self.assertEqual(first.sha256, second.sha256)
+        self.assertIn("ended after 13 of 100 bytes", second.error or "")
 
     def test_copied_sidecar_uses_current_raw_directory(self) -> None:
         import shutil

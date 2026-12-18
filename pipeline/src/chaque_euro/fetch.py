@@ -144,6 +144,9 @@ def fetch_file(source: Source, raw_dir: Path, refresh: bool) -> FetchRecord:
                 etag = response.headers.get("ETag")
                 while chunk := response.read(CHUNK):
                     out.write(chunk)
+                expected = response.headers.get("Content-Length")
+                if expected and out.tell() != int(expected):
+                    raise OSError(f"{final_url} ended after {out.tell()} of {expected} bytes")
         except urllib.error.HTTPError as error:
             if error.code != 304 or cached is None:
                 error.close()
